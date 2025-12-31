@@ -11,22 +11,24 @@ pip install intercept-ai
 ## Quick Start
 
 ```python
-import intercept
+from intercept import init, intercept
 
 # Initialize the SDK
-intercept.init(api_key="int_...")
+init(api_key="int_...")
 
 # Use the @intercept decorator to trace functions
-@intercept.intercept
+@intercept
 def process_query(query: str) -> str:
     return llm.complete(query)
 
 # Or use context managers for more control
-with intercept.trace("my-workflow") as trace:
-    with intercept.span("process-data") as span:
-        span.set_input({"query": "..."})
+from intercept import trace, span
+
+with trace("my-workflow"):
+    with span("process-data") as s:
+        s.set_input({"query": "..."})
         result = process(query)
-        span.set_output(result)
+        s.set_output(result)
 ```
 
 ## Features
@@ -44,7 +46,7 @@ The `@intercept` decorator automatically traces function execution:
 ```python
 from intercept import intercept
 
-# Basic usage
+# Basic usage - just add @intercept
 @intercept
 def my_function():
     return "result"
@@ -63,6 +65,12 @@ def chat_completion(messages: list) -> str:
 @intercept
 async def async_process(query: str) -> str:
     return await llm.acomplete(query)
+
+# Class methods
+class MyAgent:
+    @intercept
+    def run(self, task: str) -> str:
+        return self.execute(task)
 ```
 
 ### Decorator Options
@@ -95,7 +103,9 @@ async def async_process(query: str) -> str:
 ### Traces
 
 ```python
-with intercept.trace("customer-support-query", user_id="user-123") as trace:
+from intercept import trace
+
+with trace("customer-support-query", user_id="user-123") as t:
     # All spans created here belong to this trace
     pass
 ```
@@ -103,21 +113,25 @@ with intercept.trace("customer-support-query", user_id="user-123") as trace:
 ### Spans
 
 ```python
-with intercept.span("llm-call", type="llm") as span:
-    span.set_input({"prompt": "Hello"})
-    span.set_model("gpt-4")
-    span.set_tokens(prompt=100, completion=50)
-    span.set_output({"response": "Hi there!"})
+from intercept import span
+
+with span("llm-call", type="llm") as s:
+    s.set_input({"prompt": "Hello"})
+    s.set_model("gpt-4")
+    s.set_tokens(prompt=100, completion=50)
+    s.set_output({"response": "Hi there!"})
 ```
 
 ### Sessions
 
 ```python
-with intercept.session(user_id="user-123") as session_id:
+from intercept import session, trace
+
+with session(user_id="user-123") as session_id:
     # Multiple traces in the same session
-    with intercept.trace("turn-1"):
+    with trace("turn-1"):
         handle_message(msg1)
-    with intercept.trace("turn-2"):
+    with trace("turn-2"):
         handle_message(msg2)
 ```
 
@@ -126,7 +140,9 @@ with intercept.session(user_id="user-123") as session_id:
 Log events within spans:
 
 ```python
-intercept.event(
+from intercept import event
+
+event(
     name="cache-miss",
     type="metric",
     level="info",
@@ -181,7 +197,9 @@ response = anthropic.messages.create(
 ### Programmatic Configuration
 
 ```python
-intercept.init(
+from intercept import init
+
+init(
     api_key="int_...",
     project_id="proj_...",
     environment="production",
@@ -216,29 +234,49 @@ with captured_spans() as spans:
 ### Initialization
 
 ```python
-intercept.init(api_key, **options)  # Initialize SDK
-intercept.shutdown()                 # Graceful shutdown
-intercept.flush()                    # Force flush pending data
-intercept.is_enabled()               # Check if SDK is enabled
-intercept.set_sample_rate(rate)      # Update sample rate
+from intercept import init, shutdown, flush, is_enabled, set_sample_rate
+
+init(api_key, **options)      # Initialize SDK
+shutdown()                     # Graceful shutdown
+flush()                        # Force flush pending data
+is_enabled()                   # Check if SDK is enabled
+set_sample_rate(rate)          # Update sample rate
 ```
 
 ### Tracing
 
 ```python
-intercept.trace(name, **options)     # Create trace context
-intercept.span(name, **options)      # Create span context
-intercept.event(name, **options)     # Log event
-intercept.session(session_id, **options)  # Create session context
+from intercept import trace, span, event, session
+
+with trace(name, **options):    # Create trace context
+    pass
+
+with span(name, **options):     # Create span context
+    pass
+
+event(name, **options)          # Log event
+
+with session(session_id, **options):  # Create session context
+    pass
+```
+
+### Decorator
+
+```python
+from intercept import intercept
+
+@intercept                      # Basic usage
+@intercept(name="...", type="llm")  # With options
 ```
 
 ### Context
 
 ```python
-intercept.get_current_trace()        # Get current trace
-intercept.get_current_span()         # Get current span
-intercept.current_span()             # Alias for get_current_span
-intercept.get_current_session_id()   # Get current session ID
+from intercept import get_current_trace, get_current_span, get_current_session_id
+
+get_current_trace()        # Get current trace
+get_current_span()         # Get current span
+get_current_session_id()   # Get current session ID
 ```
 
 ## License

@@ -1,22 +1,29 @@
 """Intercept Python SDK - Zero-friction instrumentation for AI/ML applications.
 
 Usage:
-    import intercept
+    from intercept import init, intercept
     
     # Initialize
-    intercept.init(api_key="int_...")
+    init(api_key="int_...")
     
     # Use the @intercept decorator
-    @intercept.intercept
+    @intercept
     def my_function():
         return "Hello, World!"
     
+    # With options
+    @intercept(name="custom-name", type="llm")
+    def llm_call():
+        return call_openai()
+    
     # Or use context managers
-    with intercept.trace("my-trace"):
-        with intercept.span("my-span") as span:
-            span.set_input({"query": "..."})
+    from intercept import trace, span
+    
+    with trace("my-trace"):
+        with span("my-span") as s:
+            s.set_input({"query": "..."})
             result = process()
-            span.set_output(result)
+            s.set_output(result)
 """
 
 from __future__ import annotations

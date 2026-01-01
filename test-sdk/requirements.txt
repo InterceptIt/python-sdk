@@ -1,0 +1,5 @@
+# Install dependencies first
+pip3 install httpx>=0.25.0 pydantic>=2.0 typing-extensions>=4.0
+
+# Install the local Python SDK in development mode
+-e ../python-sdk

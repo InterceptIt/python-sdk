@@ -4,7 +4,7 @@ Minimal test application for Intercept Python SDK
 """
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'python-sdk', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 import intercept
 import time
@@ -43,9 +43,11 @@ def main():
     """Main test function"""
     print("🚀 Testing Intercept Python SDK")
     
-    # Initialize SDK
+    # Initialize SDK with valid UUID-based API key
+    # API key format: int_<project_id>_<secret>
+    # The project_id MUST be a valid UUID for the server's ClickHouse database
     intercept.init(
-        api_key="int_test-project_sk_test123",
+        api_key="int_550e8400-e29b-41d4-a716-446655440099_sk_test123",
         base_url="http://localhost:8080/api/v1",
         debug=True
     )

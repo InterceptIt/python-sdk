@@ -119,7 +119,7 @@ class Transport:
             headers["Content-Encoding"] = "gzip"
         
         success = self._send_with_retry(
-            f"{self._base_url}/api/v1/traces/batch",
+            f"{self._base_url}/traces/batch",
             body,
             headers,
         )
@@ -198,7 +198,7 @@ class Transport:
             headers = self._get_headers()
             
             if self._send_with_retry(
-                f"{self._base_url}/api/v1/traces/batch",
+                f"{self._base_url}/traces/batch",
                 payload,
                 headers,
             ):
@@ -296,7 +296,7 @@ class AsyncTransport:
             headers["Content-Encoding"] = "gzip"
         
         success = await self._send_with_retry(
-            f"{self._base_url}/api/v1/traces/batch",
+            f"{self._base_url}/traces/batch",
             body,
             headers,
         )
@@ -373,7 +373,7 @@ class AsyncTransport:
             headers = self._get_headers()
             
             if await self._send_with_retry(
-                f"{self._base_url}/api/v1/traces/batch",
+                f"{self._base_url}/traces/batch",
                 payload,
                 headers,
             ):

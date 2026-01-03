@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import secrets
+import uuid
 import string
 from datetime import datetime
 from typing import Any
@@ -25,13 +26,13 @@ def generate_id(prefix: str = "") -> str:
 
 
 def generate_trace_id() -> str:
-    """Generate a unique trace identifier."""
-    return generate_id("trace_")
+    """Generate a unique trace identifier (UUID format for database compatibility)."""
+    return str(uuid.uuid4())
 
 
 def generate_span_id() -> str:
-    """Generate a unique span identifier."""
-    return generate_id("span_")
+    """Generate a unique span identifier (UUID format for database compatibility)."""
+    return str(uuid.uuid4())
 
 
 def generate_event_id() -> str:
@@ -40,8 +41,8 @@ def generate_event_id() -> str:
 
 
 def generate_session_id() -> str:
-    """Generate a unique session identifier."""
-    return generate_id("sess_")
+    """Generate a unique session identifier (UUID format for database compatibility)."""
+    return str(uuid.uuid4())
 
 
 def now_iso() -> str:

@@ -47,6 +47,9 @@ from .decorators import intercept
 # Import integrations
 from .integrations import patch_openai, patch_anthropic
 
+# Import MCP module
+from . import mcp
+
 # Import client (for internal use)
 from ._client import InterceptClient
 
@@ -82,6 +85,8 @@ __all__ = [
     # Integrations
     "patch_openai",
     "patch_anthropic",
+    # MCP Module
+    "mcp",
     # Version
     "__version__",
 ]

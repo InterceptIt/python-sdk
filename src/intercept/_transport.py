@@ -187,7 +187,7 @@ class Transport:
             "User-Agent": "intercept-python/1.0.0",
         }
         if self._api_key:
-            headers["Authorization"] = f"Bearer {self._api_key}"
+            headers["X-Api-Key"] = self._api_key
         return headers
 
     def _flush_buffer(self) -> None:
@@ -362,7 +362,7 @@ class AsyncTransport:
             "User-Agent": "intercept-python/1.0.0",
         }
         if self._api_key:
-            headers["Authorization"] = f"Bearer {self._api_key}"
+            headers["X-Api-Key"] = self._api_key
         return headers
 
     async def _flush_buffer(self) -> None:

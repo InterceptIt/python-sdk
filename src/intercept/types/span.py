@@ -16,7 +16,9 @@ class Span(BaseModel):
 
     span_id: str = Field(..., description="Unique span identifier")
     trace_id: str = Field(..., description="Parent trace ID")
+    session_id: str | None = Field(default=None, description="Session ID for grouping traces")
     parent_span_id: str | None = Field(default=None, description="Parent span ID if nested")
+    depth: int = Field(default=0, description="Nesting depth (0 for root spans)")
     name: str = Field(..., description="Span name")
     type: SpanType = Field(default=SpanType.CUSTOM, description="Span type")
     status: SpanStatus = Field(default=SpanStatus.PENDING, description="Span status")
@@ -113,7 +115,9 @@ class Span(BaseModel):
         data: dict[str, Any] = {
             "span_id": self.span_id,
             "trace_id": self.trace_id,
+            "session_id": self.session_id,
             "parent_span_id": self.parent_span_id,
+            "depth": self.depth,
             "name": self.name,
             "type": span_type,
             "status": status,

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, Generator
 
 from ._context import (
     ContextScope,
+    get_current_session_id,
     get_current_span,
     get_current_trace,
     set_current_span,
@@ -109,13 +110,23 @@ class Tracer:
             if current_trace:
                 trace_id = current_trace.trace_id
             else:
-                trace_id = generate_trace_id()
+                # Check if there's a current span - use its trace_id for consistency
+                # This ensures nested @intercept calls share the same trace
+                current_span = get_current_span()
+                if current_span and current_span.trace_id:
+                    trace_id = current_span.trace_id
+                else:
+                    # No trace context exists, generate new trace_id
+                    trace_id = generate_trace_id()
         
-        # Get parent span ID from context if not provided
+        # Get parent span ID and depth from context if not provided
+        depth = 0
         if parent_span_id is None:
             current_span = get_current_span()
             if current_span:
                 parent_span_id = current_span.span_id
+                # Inherit depth from parent span + 1
+                depth = current_span.depth + 1
         
         # Convert string type to enum
         if isinstance(span_type, str):
@@ -124,10 +135,15 @@ class Tracer:
             except ValueError:
                 span_type = SpanType.CUSTOM
         
+        # Get session_id from context for grouping traces
+        session_id = get_current_session_id()
+        
         span = Span(
             span_id=generate_span_id(),
             trace_id=trace_id,
+            session_id=session_id,
             parent_span_id=parent_span_id,
+            depth=depth,
             name=name,
             type=span_type,
             status=SpanStatus.RUNNING,

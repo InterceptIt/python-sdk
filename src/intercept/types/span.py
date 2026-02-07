@@ -106,12 +106,19 @@ class Span(BaseModel):
         delta = self.end_time - self.start_time
         return delta.total_seconds() * 1000
 
+    def _iso_utc(self, dt: datetime) -> str:
+        """Format datetime as ISO 8601 with Z so server interprets as UTC (fixes display time)."""
+        s = dt.isoformat()
+        if dt.tzinfo is not None:
+            return s
+        return s + "Z"
+
     def to_dict(self) -> dict[str, Any]:
         """Convert span to dictionary for serialization."""
         # Get string values for enums
         span_type = self.type.value if hasattr(self.type, "value") else self.type
         status = self.status.value if hasattr(self.status, "value") else self.status
-        
+
         data: dict[str, Any] = {
             "span_id": self.span_id,
             "trace_id": self.trace_id,
@@ -121,8 +128,8 @@ class Span(BaseModel):
             "name": self.name,
             "type": span_type,
             "status": status,
-            "start_time": self.start_time.isoformat(),
-            "end_time": self.end_time.isoformat() if self.end_time else None,
+            "start_time": self._iso_utc(self.start_time),
+            "end_time": self._iso_utc(self.end_time) if self.end_time else None,
             "input": self.input,
             "output": self.output,
             "metadata": self.metadata,

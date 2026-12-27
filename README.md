@@ -279,7 +279,20 @@ get_current_span()         # Get current span
 get_current_session_id()   # Get current session ID
 ```
 
+## Related repositories
+
+| Repo | Role |
+|------|------|
+| [server](https://github.com/InterceptIt/server) | Backend API |
+| [dashboard](https://github.com/InterceptIt/dashboard) | Web UI |
+| [ts-sdk](https://github.com/InterceptIt/ts-sdk) | TypeScript / JavaScript SDK |
+| [go-sdk](https://github.com/InterceptIt/go-sdk) | Go SDK |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-MIT
+[Apache License 2.0](LICENSE)
 
